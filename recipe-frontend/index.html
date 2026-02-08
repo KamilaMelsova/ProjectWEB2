@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Sharing - Cook, Share, Inspire</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <span class="logo">🍳</span>
+                <span class="brand-name">RecipeShare</span>
+            </div>
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="recipes.html" class="nav-link" id="myRecipesLink" style="display: none;">My Recipes</a>
+                <a href="create.html" class="nav-link" id="createLink" style="display: none;">Create Recipe</a>
+                <a href="search.html" class="nav-link">Discover</a>
+                <div class="nav-actions" id="navActions">
+                    <a href="login.html" class="btn btn-outline" id="loginBtn">Login</a>
+                    <a href="register.html" class="btn btn-primary" id="registerBtn">Sign Up</a>
+                    <span class="user-name" id="userName" style="display: none;"></span>
+                    <button class="btn btn-outline" id="logoutBtn" style="display: none;">Logout</button>
+                </div>
+            </div>
+            <button class="mobile-toggle" id="mobileToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Cook, Share, <span class="highlight">Inspire</span></h1>
+                <p class="hero-subtitle">Join thousands of home cooks sharing their favorite recipes. Discover delicious dishes and create your own culinary masterpieces.</p>
+                <div class="hero-buttons">
+                    <a href="register.html" class="btn btn-primary btn-lg" id="heroSignup">Get Started Free</a>
+                    <a href="search.html" class="btn btn-outline btn-lg">Explore Recipes</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="categories">
+        <div class="container">
+            <h2 class="section-title">Browse by Category</h2>
+            <p class="section-subtitle">Find recipes for any meal of the day</p>
+            <div class="category-grid">
+                <a href="category.html?type=Breakfast" class="category-card">
+                    <span class="category-icon">🥞</span>
+                    <h3>Breakfast</h3>
+                </a>
+                <a href="category.html?type=Lunch" class="category-card">
+                    <span class="category-icon">🥗</span>
+                    <h3>Lunch</h3>
+                </a>
+                <a href="category.html?type=Dinner" class="category-card">
+                    <span class="category-icon">🍝</span>
+                    <h3>Dinner</h3>
+                </a>
+                <a href="category.html?type=Dessert" class="category-card">
+                    <span class="category-icon">🍰</span>
+                    <h3>Dessert</h3>
+                </a>
+                <a href="category.html?type=Snack" class="category-card">
+                    <span class="category-icon">🍿</span>
+                    <h3>Snack</h3>
+                </a>
+                <a href="category.html?type=Beverage" class="category-card">
+                    <span class="category-icon">☕</span>
+                    <h3>Beverage</h3>
+                </a>
+            </div>
+        </div>
+    </section>
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Why RecipeShare?</h2>
+            <p class="section-subtitle">Everything you need to organize and share your recipes</p>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>Create & Share</h3>
+                    <p>Easily create and share your favorite recipes with the community</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Discover Recipes</h3>
+                    <p>Explore thousands of recipes from home cooks worldwide</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Save Favorites</h3>
+                    <p>Keep all your favorite recipes organized in one place</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Get Inspired</h3>
+                    <p>Find daily inspiration from our curated recipe collections</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="cta" id="ctaSection">
+        <div class="container">
+            <h2>Ready to start cooking?</h2>
+            <p>Join our community of home cooks and start sharing your recipes today</p>
+            <a href="register.html" class="btn btn-white btn-lg">Create Free Account</a>
+        </div>
+    </section>
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 RecipeShare</p>
+        </div>
+    </footer>
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Recipe - RecipeShare</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="nav-brand">
+                <span class="logo">🍳</span>
+                <span class="brand-name">RecipeShare</span>
+            </a>
+        </div>
+    </nav>
+    <div class="page-content">
+        <div class="container" style="max-width: 800px;">
+            <div class="page-header">
+                <h1>Create New Recipe</h1>
+                <p style="color: var(--text-light);">Share your culinary masterpiece</p>
+            </div>
+            <div id="alertContainer"></div>
+
+            <form id="recipeForm" style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08);">
+                <h3 style="margin-bottom: 20px;">Basic Information</h3>
+                <div class="form-group">
+                    <label class="form-label">Recipe Title</label>
+                    <input type="text" id="title" class="form-input" placeholder="e.g., Spaghetti Carbonara" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="description" class="form-textarea" placeholder="Tell us about your recipe..." required></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select id="category" class="form-select" required>
+                            <option value="Breakfast">Breakfast</option>
+                            <option value="Lunch">Lunch</option>
+                            <option value="Dinner" selected>Dinner</option>
+                            <option value="Dessert">Dessert</option>
+                            <option value="Snack">Snack</option>
+                            <option value="Beverage">Beverage</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Difficulty</label>
+                        <select id="difficulty" class="form-select" required>
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">Cooking Time (minutes)</label>
+                        <input type="number" id="cookingTime" class="form-input" placeholder="30" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Servings</label>
+                        <input type="number" id="servings" class="form-input" placeholder="4" min="1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Image URL (optional)</label>
+                    <input type="url" id="imageUrl" class="form-input" placeholder="https://example.com/image.jpg">
+                </div>
+                <h3 style="margin: 30px 0 20px;">Ingredients</h3>
+                <div id="ingredientsContainer"></div>
+                <button type="button" id="addIngredientBtn" class="btn btn-outline btn-sm" style="margin-bottom: 20px;">+ Add Ingredient</button>
+                <h3 style="margin: 30px 0 20px;">Instructions</h3>
+                <div id="instructionsContainer"></div>
+                <button type="button" id="addInstructionBtn" class="btn btn-outline btn-sm" style="margin-bottom: 20px;">+ Add Step</button>
+                <div style="display: flex; gap: 10px; margin-top: 30px;">
+                    <a href="recipes.html" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Create Recipe</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        if (!isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+        let ingredientCount = 0;
+        let instructionCount = 0;
+        function addIngredient() {
+            const container = document.getElementById('ingredientsContainer');
+            const div = document.createElement('div');
+            div.style.cssText = 'display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; margin-bottom: 10px;';
+            div.innerHTML = `
+                <input type="text" class="form-input ingredient-name" placeholder="Ingredient name" required>
+                <input type="text" class="form-input ingredient-amount" placeholder="Amount" required>
+                <button type="button" class="btn btn-danger btn-sm remove-ingredient">✕</button>
+            `;
+            container.appendChild(div);
+            ingredientCount++;
+            
+            div.querySelector('.remove-ingredient').addEventListener('click', function() {
+                div.remove();
+                ingredientCount--;
+            });
+        }
+        function addInstruction() {
+            instructionCount++;
+            const container = document.getElementById('instructionsContainer');
+            const div = document.createElement('div');
+            div.className = 'instruction-item';
+            div.style.cssText = 'display: grid; grid-template-columns: auto 1fr auto; gap: 10px; margin-bottom: 15px; align-items: start;';
+            div.innerHTML = `
+                <div class="step-number" style="background: var(--primary); color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-top: 8px;">${instructionCount}</div>
+                <textarea class="form-textarea instruction-desc" placeholder="Describe this step..." required rows="3"></textarea>
+                <button type="button" class="btn btn-danger btn-sm remove-instruction" style="margin-top: 8px;">✕</button>
+            `;
+            container.appendChild(div);
+            
+            div.querySelector('.remove-instruction').addEventListener('click', function() {
+                div.remove();
+                renumberInstructions();
+            });
+        }
+        function renumberInstructions() {
+            const instructions = document.querySelectorAll('.instruction-item');
+            instructionCount = 0;
+            instructions.forEach((item, index) => {
+                instructionCount++;
+                const stepNumber = item.querySelector('.step-number');
+                if (stepNumber) {
+                    stepNumber.textContent = index + 1;
+                }
+            });
+        }
+
+        document.getElementById('addIngredientBtn').addEventListener('click', addIngredient);
+        document.getElementById('addInstructionBtn').addEventListener('click', addInstruction);
+
+        addIngredient();
+        addInstruction();
+        document.getElementById('recipeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            console.log('Form submitted');
+            const ingredients = [];
+            const ingredientDivs = document.querySelectorAll('#ingredientsContainer > div');
+            ingredientDivs.forEach(div => {
+                const nameInput = div.querySelector('.ingredient-name');
+                const amountInput = div.querySelector('.ingredient-amount');
+                
+                if (nameInput && amountInput) {
+                    const name = nameInput.value.trim();
+                    const amount = amountInput.value.trim();
+                    if (name && amount) {
+                        ingredients.push({ name, amount });
+                    }
+                }
+            });
+            console.log('Ingredients collected:', ingredients);
+            const instructions = [];
+            const instructionDivs = document.querySelectorAll('.instruction-item');
+            instructionDivs.forEach((div, index) => {
+                const descInput = div.querySelector('.instruction-desc');
+                if (descInput) {
+                    const description = descInput.value.trim();
+                    
+                    if (description) {
+                        instructions.push({
+                            step: index + 1,
+                            description: description
+                        });
+                    }
+                }
+            });
+            console.log('Instructions collected:', instructions);
+            if (ingredients.length === 0) {
+                showAlert('Please add at least one ingredient');
+                return;
+            }
+            if (instructions.length === 0) {
+                showAlert('Please add at least one instruction');
+                return;
+            }
+            const recipeData = {
+                title: document.getElementById('title').value.trim(),
+                description: document.getElementById('description').value.trim(),
+                category: document.getElementById('category').value,
+                difficulty: document.getElementById('difficulty').value,
+                cookingTime: parseInt(document.getElementById('cookingTime').value),
+                servings: parseInt(document.getElementById('servings').value),
+                imageUrl: document.getElementById('imageUrl').value.trim(),
+                ingredients: ingredients,
+                instructions: instructions
+            };
+            console.log('Sending recipe data:', recipeData);
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.textContent = 'Creating...';
+            submitBtn.disabled = true;
+            try {
+                const recipe = await apiRequest('/recipes', 'POST', recipeData);
+                console.log('Recipe created successfully:', recipe);
+                
+                window.location.href = 'recipes.html';
+                
+            } catch (error) {
+                console.error('Error creating recipe:', error);
+                showAlert(error.message || 'Failed to create recipe. Please check the console for details.');
+                submitBtn.textContent = 'Create Recipe';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

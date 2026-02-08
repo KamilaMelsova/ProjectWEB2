@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Recipe - RecipeShare</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="nav-brand">
+                <span class="logo">🍳</span>
+                <span class="brand-name">RecipeShare</span>
+            </a>
+        </div>
+    </nav>
+    <div class="page-content">
+        <div class="container" style="max-width: 800px;">
+            <div class="page-header">
+                <h1>Edit Recipe</h1>
+            </div>
+            <div id="formContainer"></div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireAuth()) {
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const recipeId = urlParams.get('id');
+        if (recipeId) {
+            loadRecipe(recipeId);
+        } else {
+            window.location.href = 'recipes.html';
+        }
+        async function loadRecipe(id) {
+            const container = document.getElementById('formContainer');
+            showLoading(container);
+
+            try {
+                const recipe = await apiRequest(`/recipes/${id}`);
+                displayEditForm(recipe);
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+            }
+        }
+        function displayEditForm(recipe) {
+            const container = document.getElementById('formContainer');
+            
+            const ingredientsHTML = recipe.ingredients.map(ing => `
+                <div style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; margin-bottom: 10px;">
+                    <input type="text" class="form-input ingredient-name" value="${ing.name}" required>
+                    <input type="text" class="form-input ingredient-amount" value="${ing.amount}" required>
+                    <button type="button" onclick="this.parentElement.remove()" class="btn btn-danger btn-sm">✕</button>
+                </div>
+            `).join('');
+            const instructionsHTML = recipe.instructions.map(inst => `
+                <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 10px; margin-bottom: 15px;">
+                    <div style="background: var(--primary); color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;">${inst.step}</div>
+                    <textarea class="form-textarea instruction-desc" required rows="3">${inst.description}</textarea>
+                    <button type="button" onclick="this.parentElement.remove()" class="btn btn-danger btn-sm">✕</button>
+                </div>
+            `).join('');
+            container.innerHTML = `
+                <form id="editForm" style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08);">
+                    <div class="form-group">
+                        <label class="form-label">Recipe Title *</label>
+                        <input type="text" id="title" class="form-input" value="${recipe.title}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description *</label>
+                        <textarea id="description" class="form-textarea" required>${recipe.description}</textarea>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <select id="category" class="form-select" required>
+                                <option value="Breakfast" ${recipe.category === 'Breakfast' ? 'selected' : ''}>Breakfast</option>
+                                <option value="Lunch" ${recipe.category === 'Lunch' ? 'selected' : ''}>Lunch</option>
+                                <option value="Dinner" ${recipe.category === 'Dinner' ? 'selected' : ''}>Dinner</option>
+                                <option value="Dessert" ${recipe.category === 'Dessert' ? 'selected' : ''}>Dessert</option>
+                                <option value="Snack" ${recipe.category === 'Snack' ? 'selected' : ''}>Snack</option>
+                                <option value="Beverage" ${recipe.category === 'Beverage' ? 'selected' : ''}>Beverage</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Difficulty *</label>
+                            <select id="difficulty" class="form-select" required>
+                                <option value="Easy" ${recipe.difficulty === 'Easy' ? 'selected' : ''}>Easy</option>
+                                <option value="Medium" ${recipe.difficulty === 'Medium' ? 'selected' : ''}>Medium</option>
+                                <option value="Hard" ${recipe.difficulty === 'Hard' ? 'selected' : ''}>Hard</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label class="form-label">Cooking Time (minutes) *</label>
+                            <input type="number" id="cookingTime" class="form-input" value="${recipe.cookingTime}" min="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Servings *</label>
+                            <input type="number" id="servings" class="form-input" value="${recipe.servings}" min="1" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Image URL</label>
+                        <input type="url" id="imageUrl" class="form-input" value="${recipe.imageUrl || ''}">
+                    </div>
+                    <h3 style="margin: 30px 0 20px;">Ingredients</h3>
+                    <div id="ingredientsContainer">${ingredientsHTML}</div>
+                    <h3 style="margin: 30px 0 20px;">Instructions</h3>
+                    <div id="instructionsContainer">${instructionsHTML}</div>
+                    <div style="display: flex; gap: 10px; margin-top: 30px;">
+                        <a href="view.html?id=${recipe._id}" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">Update Recipe</button>
+                    </div>
+                </form>
+            `;
+
+            document.getElementById('editForm').addEventListener('submit', handleUpdate);
+        }
+        async function handleUpdate(e) {
+            e.preventDefault();
+            const ingredients = [];
+            document.querySelectorAll('#ingredientsContainer > div').forEach(div => {
+                ingredients.push({
+                    name: div.querySelector('.ingredient-name').value,
+                    amount: div.querySelector('.ingredient-amount').value
+                });
+            });
+            const instructions = [];
+            document.querySelectorAll('#instructionsContainer > div').forEach((div, index) => {
+                instructions.push({
+                    step: index + 1,
+                    description: div.querySelector('.instruction-desc').value
+                });
+            });
+            const recipeData = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                category: document.getElementById('category').value,
+                difficulty: document.getElementById('difficulty').value,
+                cookingTime: parseInt(document.getElementById('cookingTime').value),
+                servings: parseInt(document.getElementById('servings').value),
+                imageUrl: document.getElementById('imageUrl').value,
+                ingredients,
+                instructions
+            };
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.textContent = 'Updating...';
+            submitBtn.disabled = true;
+            try {
+                await apiRequest(`/recipes/${recipeId}`, 'PUT', recipeData);
+                window.location.href = `view.html?id=${recipeId}`;
+            } catch (error) {
+                showAlert(error.message || 'Failed to update recipe');
+                submitBtn.textContent = 'Update Recipe';
+                submitBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

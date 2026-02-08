@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Recipes - RecipeShare</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="nav-brand">
+                <span class="logo">🍳</span>
+                <span class="brand-name">RecipeShare</span>
+            </a>
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="recipes.html" class="nav-link" id="myRecipesLink" style="display: none;">My Recipes</a>
+                <a href="create.html" class="nav-link" id="createLink" style="display: none;">Create Recipe</a>
+                <a href="search.html" class="nav-link active">Discover</a>
+                <div class="nav-actions" id="navActions"></div>
+            </div>
+        </div>
+    </nav>
+    <div class="page-content">
+        <div class="container">
+            <div class="page-header">
+                <h1>Discover Recipes</h1>
+                <p style="color: var(--text-light);">Search thousands of recipes from around the world</p>
+            </div>
+            <form id="searchForm" style="max-width: 800px; margin: 0 auto 40px; display: flex; gap: 10px;">
+                <input type="text" id="searchQuery" class="form-input" placeholder="Search for recipes... (e.g., pasta, chicken, dessert)" required style="flex: 1; font-size: 18px; padding: 15px 20px;">
+                <button type="submit" class="btn btn-primary" style="padding: 15px 30px;">Search</button>
+            </form>
+            <div id="resultsContainer"></div>
+        </div>
+    </div>
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 RecipeShare</p>
+        </div>
+    </footer>
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.getElementById('searchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const query = document.getElementById('searchQuery').value.trim();
+            if (!query) return;
+
+            const container = document.getElementById('resultsContainer');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.textContent = 'Searching...';
+            submitBtn.disabled = true;
+            try {
+                const data = await apiRequest(`/external/search?query=${encodeURIComponent(query)}`);
+                displayResults(data.results || [], data.query);
+                submitBtn.textContent = 'Search';
+                submitBtn.disabled = false;
+            } catch (error) {
+                container.innerHTML = `
+                    <div class="alert alert-error">
+                        ${error.message || 'Search failed. The external API might not be configured.'}
+                    </div>
+                    <p style="text-align: center; color: var(--text-light);">
+                        Note: This feature requires a Spoonacular API key to be configured in the backend.
+                    </p>
+                `;
+                submitBtn.textContent = 'Search';
+                submitBtn.disabled = false;
+            }
+        });
+        function displayResults(results, query) {
+            const container = document.getElementById('resultsContainer');
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No results found</h3>
+                        <p>Try searching with different keywords</p>
+                    </div>
+                `;
+                return;
+            }
+            const html = `
+                <h2 style="text-align: center; margin-bottom: 30px;">${results.length} recipes found for "${query}"</h2>
+                <div class="recipe-grid">
+                    ${results.map(recipe => `
+                        <a href="${recipe.sourceUrl}" target="_blank" rel="noopener noreferrer" class="recipe-card" style="text-decoration: none; color: inherit;">
+                            ${recipe.image ? `<img src="${recipe.image}" alt="${recipe.title}" class="recipe-image">` : ''}
+                            <div class="recipe-content">
+                                <h3 class="recipe-title" style="font-size: 20px;">${recipe.title}</h3>
+                                <div class="recipe-meta">
+                                    <span>⏱️ ${recipe.readyInMinutes} mins</span>
+                                    <span>👥 ${recipe.servings} servings</span>
+                                </div>
+                            </div>
+                        </a>
+                    `).join('')}
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
